@@ -384,7 +384,7 @@ $('quoteBtn').onclick=function(){
   registerOrder(o).then(function(id){o.orderId=id;}).catch(function(){o.orderId=localId();if(hasApi)queueOrder(o);}).then(function(){
     var now=new Date(),vd=new Date(now.getTime()+(C.quoteValidityDays||7)*864e5),en=isEn();
     return LMQuote.make({rtl:!en,L:t('Q'),fmt:fmt,currency:cur(),no:o.orderId,date:dstr(now),validUntil:dstr(vd),
-      company:{title:en?C.nameEn:C.name,sub:en?C.name:C.nameEn,name:C.name,nameEn:C.nameEn,phone:C.phoneLocal},
+      company:{title:en?'Life Mining':C.name,address:(en?C.companyAddress_en:C.companyAddress)||'',sub:en?C.name:C.nameEn,name:C.name,nameEn:C.nameEn,phone:C.phoneLocal},
       customer:{name:prof.name,phone:prof.phone,city:prof.city},
       items:o.items.map(function(it){return {name:en&&it.name_en?it.name_en:it.name,sub:en&&it.name_en?it.name:'',qty:it.qty,unit:pu(it.unit),price:it.price};}),
       total:o.total,unpriced:o.unpriced,notes:(en?C.quoteNotes_en:C.quoteNotes)||[]});

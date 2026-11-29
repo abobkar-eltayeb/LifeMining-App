@@ -20,6 +20,8 @@ window.APP_CONFIG = {
   paymentMethods_en: ['Cash on delivery', 'Bankak transfer', 'Other bank transfer'],
   deliveryMethods_en: ['Delivery', 'Pickup from company site'],
   // عرض السعر PDF: مدة صلاحية العرض بالأيام، والشروط التي تُطبع أسفله (عدّلها كما تريد)
+  companyAddress: 'البحر الأحمر ، الأنصاري',   // يظهر تحت الشعار في عرض السعر
+  companyAddress_en: 'Red Sea, Al-Ansari',
   quoteValidityDays: 7,
   quoteNotes: ['الأسعار بالجنيه السوداني.', 'الأصناف المكتوب عليها «عند الطلب» يُحدَّد سعرها عند التواصل معنا.', 'العرض صالح للمدة المذكورة أعلاه، وبعدها تخضع الأسعار للتحديث.', 'لتأكيد الطلب تواصل معنا على الواتساب مع ذكر رقم العرض.'],
   quoteNotes_en: ['Prices are in Sudanese Pounds (SDG).', 'Items marked "On request" will be priced when you contact us.', 'This quotation is valid for the period stated above; prices may be updated after that.', 'To confirm, contact us on WhatsApp and mention the quotation number.']

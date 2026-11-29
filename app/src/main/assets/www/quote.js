@@ -48,27 +48,32 @@
     var pg, x, y;
     function header(first) {
       pg = newPage(rtl); x = pg.x; pages.push(pg);
-      x.fillStyle = NAVY; x.fillRect(0, 0, W, first ? 230 : 120);
-      x.fillStyle = GOLD; x.fillRect(0, first ? 230 : 120, W, 8);
-      var lx = rtl ? W - M - 110 : M;
-      if (logo) { x.fillStyle = '#fff'; x.fillRect(lx, 25, 110, 70); x.drawImage(logo, lx + 5, 28, 100, 64); }
-      x.fillStyle = '#fff'; x.textAlign = startAlign;
-      font(x, 40, 800); x.fillText(q.company.title, X(135), 62);
-      font(x, 24, 500); x.fillStyle = '#d9c39a'; x.fillText(q.company.sub, X(135), 96);
+      // ترويسة الشركة: الشعار وتحته الاسم والعنوان في جهة البداية، وعنوان المستند في الجهة الأخرى
       if (first) {
-        x.textAlign = endAlign; font(x, 46, 800); x.fillStyle = '#fff';
-        x.fillText(L.title, X(inner), 70);
-        font(x, 24, 500); x.fillStyle = '#d9c39a'; x.fillText(L.titleSub, X(inner), 104);
-        // بيانات العرض
-        font(x, 26, 500); x.fillStyle = '#fff'; x.textAlign = startAlign;
-        x.fillText(L.no + ' ' + q.no, X(0), 165);
-        x.fillText(L.date + ' ' + q.date, X(inner * 0.36), 165);
-        x.fillText(L.valid + ' ' + q.validUntil, X(inner * 0.68), 165);
-        y = 290;
+        var lw = 260, lh = logo ? Math.round(lw * logo.height / logo.width) : 0;
+        if (logo) x.drawImage(logo, rtl ? W - M - lw : M, 40, lw, lh);
+        var ty = 40 + lh + 42;
+        x.textAlign = startAlign; x.fillStyle = INK;
+        font(x, 34, 700); x.fillText(q.company.title, X(0), ty);
+        font(x, 26, 400); x.fillStyle = MUT; x.fillText(q.company.address, X(0), ty + 40);
+        x.textAlign = endAlign; x.fillStyle = INK;
+        font(x, 58, 500); x.fillText(L.title, X(inner), 120);
+        font(x, 22, 700); x.fillStyle = GOLD; x.fillText(L.titleSub, X(inner), 158);
+        font(x, 25, 500); x.fillStyle = INK;
+        x.fillText(L.no + ' ' + q.no, X(inner), 215);
+        x.fillText(L.date + ' ' + q.date, X(inner), 255);
+        x.fillText(L.valid + ' ' + q.validUntil, X(inner), 295);
+        y = Math.max(ty + 58, 310);
+        x.fillStyle = GOLD; x.fillRect(M, y, inner, 4);
+        y += 32;
       } else {
-        x.textAlign = endAlign; font(x, 26, 500); x.fillStyle = '#fff';
-        x.fillText(L.title + ' — ' + q.no, X(inner), 70);
-        y = 170;
+        var sw = 170, sh = logo ? Math.round(sw * logo.height / logo.width) : 0;
+        if (logo) x.drawImage(logo, rtl ? W - M - sw : M, 40, sw, sh);
+        x.textAlign = endAlign; font(x, 28, 500); x.fillStyle = INK;
+        x.fillText(L.title + ' — ' + q.no, X(inner), 95);
+        y = 40 + Math.max(sh, 70) + 20;
+        x.fillStyle = GOLD; x.fillRect(M, y, inner, 4);
+        y += 36;
       }
     }
     function tableHead() {
@@ -82,13 +87,13 @@
 
     header(true);
     // بيانات العميل
-    x.fillStyle = SOFT; x.fillRect(M, y, inner, 150);
-    x.fillStyle = GOLD; x.fillRect(rtl ? W - M - 8 : M, y, 8, 150);
-    x.textAlign = startAlign; font(x, 24, 700); x.fillStyle = GOLD; x.fillText(L.to, X(28), y + 40);
-    font(x, 30, 800); x.fillStyle = INK; x.fillText(q.customer.name, X(28), y + 84);
+    x.fillStyle = SOFT; x.fillRect(M, y, inner, 128);
+    x.fillStyle = GOLD; x.fillRect(rtl ? W - M - 8 : M, y, 8, 128);
+    x.textAlign = startAlign; font(x, 24, 700); x.fillStyle = GOLD; x.fillText(L.to, X(28), y + 36);
+    font(x, 30, 800); x.fillStyle = INK; x.fillText(q.customer.name, X(28), y + 76);
     font(x, 24, 500); x.fillStyle = MUT;
-    x.fillText(L.phone + ' ' + q.customer.phone + '   ·   ' + L.city + ' ' + q.customer.city, X(28), y + 124);
-    y += 175;
+    x.fillText(L.phone + ' ' + q.customer.phone + '   ·   ' + L.city + ' ' + q.customer.city, X(28), y + 110);
+    y += 150;
 
     tableHead();
     q.items.forEach(function (it, i) {
@@ -199,7 +204,7 @@
   window.LMQuote = {
     make: function (q) {
       var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-      return ready.then(function () { return loadImg('icons/logo.png'); }).then(function (logo) {
+      return ready.then(function () { return loadImg('icons/logo-wordmark.png'); }).then(function (logo) {
         var canvases = render(q, logo);
         return buildPdf(canvases.map(function (c) {
           return { w: c.width, h: c.height, bytes: b64ToBytes(c.toDataURL('image/jpeg', 0.9).split(',')[1]) };
