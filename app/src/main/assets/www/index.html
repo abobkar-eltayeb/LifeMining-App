@@ -88,7 +88,9 @@ html[dir=ltr] .brand span{letter-spacing:1px}
 .opt span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .opt input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
 .opt input:focus-visible+span{outline:3px solid #7aa7ff;outline-offset:2px}
-.send:disabled{opacity:.7;cursor:wait}
+.send:disabled,.qbtn:disabled{opacity:.7;cursor:wait}
+.qbtn{width:100%;min-height:52px;margin-top:10px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:16.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.qhint{font-size:13px;color:var(--mut);text-align:center;margin-top:6px}
 :focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
 </style>
 </head>
@@ -132,11 +134,14 @@ html[dir=ltr] .brand span{letter-spacing:1px}
   <label for="cNote" data-i18n="note">ملاحظات</label><textarea class="f" id="cNote"></textarea>
   <div class="err" id="err" role="alert"></div>
   <button class="send" id="send" type="button" data-i18n="send">إرسال الطلب عبر واتساب</button>
+  <button class="qbtn" id="quoteBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg><span data-i18n="quote">تحميل عرض سعر PDF</span></button>
+  <div class="qhint" data-i18n="quoteHint">عرض سعر رسمي بالأصناف والأسعار يُحمَّل على جوالك مباشرة</div>
   <a class="sec" id="callSheet" href="#" data-i18n="orCall">أو اتصل بنا</a>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="products.js"></script>
+<script src="quote.js"></script>
 <script>
 (function(){
 var C=window.APP_CONFIG,P=window.PRODUCTS,CATS=window.CATEGORIES;
@@ -144,13 +149,15 @@ var $=function(i){return document.getElementById(i)};
 var cart={},cat='all',query='';
 /* ===== اللغة: عربي / English ===== */
 var T={
- ar:{brand:'لايف للتعدين',brandSub:'LIFE MINING',call:'اتصال',heroT:'اطلب منتجاتك مباشرة',heroP:'اختر المنتجات، راجع الإجمالي، وأرسل طلبك على واتساب في خطوة واحدة.',search:'ابحث عن منتج…',cats:'التصنيفات',noMatch:'لا توجد منتجات مطابقة. جرّب كلمة أخرى أو',askWa:'اسألنا عبر واتساب',review:'مراجعة الطلب وإرساله',yourOrder:'طلبك',close:'إغلاق',hint:'أول طلب؟ سجّل بياناتك مرة واحدة فقط، ولن نطلبها منك في الطلبات القادمة.',name:'الاسم *',wa:'رقم الواتساب *',waPh:'مثال: 0912345678',city:'المدينة / المنطقة *',offers:'أوافق على استلام العروض والأسعار الجديدة على الواتساب',pay:'طريقة الدفع *',del:'طريقة الاستلام *',addr:'عنوان التوصيل *',addrPh:'الحي، أقرب معلم، الموقع',note:'ملاحظات',send:'إرسال الطلب عبر واتساب',orCall:'أو اتصل بنا',
+ ar:{brand:'لايف للتعدين',brandSub:'LIFE MINING',call:'اتصال',heroT:'اطلب منتجاتك مباشرة',heroP:'اختر المنتجات، راجع الإجمالي، وأرسل طلبك على واتساب في خطوة واحدة.',search:'ابحث عن منتج…',cats:'التصنيفات',noMatch:'لا توجد منتجات مطابقة. جرّب كلمة أخرى أو',askWa:'اسألنا عبر واتساب',review:'مراجعة الطلب وإرساله',yourOrder:'طلبك',close:'إغلاق',hint:'أول طلب؟ سجّل بياناتك مرة واحدة فقط، ولن نطلبها منك في الطلبات القادمة.',name:'الاسم *',wa:'رقم الواتساب *',waPh:'مثال: 0912345678',city:'المدينة / المنطقة *',offers:'أوافق على استلام العروض والأسعار الجديدة على الواتساب',pay:'طريقة الدفع *',del:'طريقة الاستلام *',addr:'عنوان التوصيل *',addrPh:'الحي، أقرب معلم، الموقع',note:'ملاحظات',send:'إرسال الطلب عبر واتساب',orCall:'أو اتصل بنا',quote:'تحميل عرض سعر PDF',quoteHint:'عرض سعر رسمي بالأصناف والأسعار يُحمَّل على جوالك مباشرة',qMaking:'جاري تجهيز عرض السعر…',qDone:function(id){return 'تم تحميل عرض السعر رقم '+id;},qFail:'تعذّر إنشاء الملف، حاول مرة أخرى.',
+  Q:{title:'عرض سعر',titleSub:'QUOTATION',no:'رقم العرض:',date:'التاريخ:',valid:'صالح حتى:',to:'مقدَّم إلى',phone:'واتساب:',city:'المنطقة:',item:'الصنف',qty:'الكمية',unitPrice:'سعر الوحدة',lineTotal:'الإجمالي',total:'الإجمالي',onReq:'عند الطلب',unpriced:function(n){return '+ '+n+' صنف سعره عند الطلب';},terms:'الشروط والملاحظات',contact:'للتواصل واتساب واتصال:'},
   all:'الكل',unit:'الوحدة: ',add:'أضف للطلب',inc:'زيادة',dec:'إنقاص',rm:'حذف',empty:'الطلب فارغ',total:'الإجمالي',onReq:'عند الطلب',priceOnReq:'السعر عند الطلب',unpricedN:function(n){return '+ '+n+' صنف سعره عند الطلب';},
   orderingAs:'يتم الطلب باسم: ',editMe:'تعديل بياناتي',sending:'جاري تسجيل الطلب…',savedToast:function(id){return 'تم تسجيل طلبك رقم '+id;},
   eEmpty:'أضف منتجاً واحداً على الأقل.',eName:'اكتب اسمك من فضلك.',ePhone:'اكتب رقم واتساب صحيح، مثال: 0912345678',eCity:'اكتب المدينة أو المنطقة.',ePay:'اختر طريقة الدفع.',eDel:'اختر طريقة الاستلام.',eAddr:'اكتب عنوان التوصيل.',
   footT:'للطلب والاستفسار',footWa:'واتساب واتصال: ',iosHint:'لتثبيت التطبيق على الآيفون: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية».',install:'تثبيت التطبيق على هاتفك',askMsg:'السلام عليكم، أرغب في الاستفسار عن منتج: ',
   mHello:'السلام عليكم، طلب جديد من تطبيق ',mNo:'رقم الطلب: ',mTotal:'الإجمالي: ',mPay:'طريقة الدفع: ',mDel:'طريقة الاستلام: ',mAddr:' — العنوان: ',mName:'الاسم: ',mWa:'الواتساب: ',mCity:'المنطقة: ',mNote:'ملاحظات: ',mUnpriced:function(n){return ' (+ '+n+' صنف سعره عند الطلب)';}},
- en:{brand:'Life Mining',brandSub:'LIFE MINING',call:'Call',heroT:'Order your products directly',heroP:'Pick your products, check the total, and send your order on WhatsApp in one step.',search:'Search products…',cats:'Categories',noMatch:'No matching products. Try another word or',askWa:'ask us on WhatsApp',review:'Review & send order',yourOrder:'Your order',close:'Close',hint:'First order? Register once and we won\'t ask again on future orders.',name:'Name *',wa:'WhatsApp number *',waPh:'e.g. 0912345678',city:'City / Area *',offers:'I agree to receive offers and new prices on WhatsApp',pay:'Payment method *',del:'Receiving method *',addr:'Delivery address *',addrPh:'Neighbourhood, nearest landmark, location',note:'Notes',send:'Send order via WhatsApp',orCall:'Or call us',
+ en:{brand:'Life Mining',brandSub:'LIFE MINING',call:'Call',heroT:'Order your products directly',heroP:'Pick your products, check the total, and send your order on WhatsApp in one step.',search:'Search products…',cats:'Categories',noMatch:'No matching products. Try another word or',askWa:'ask us on WhatsApp',review:'Review & send order',yourOrder:'Your order',close:'Close',hint:'First order? Register once and we won\'t ask again on future orders.',name:'Name *',wa:'WhatsApp number *',waPh:'e.g. 0912345678',city:'City / Area *',offers:'I agree to receive offers and new prices on WhatsApp',pay:'Payment method *',del:'Receiving method *',addr:'Delivery address *',addrPh:'Neighbourhood, nearest landmark, location',note:'Notes',send:'Send order via WhatsApp',orCall:'Or call us',quote:'Download quotation (PDF)',quoteHint:'An official quotation with items and prices, saved straight to your phone',qMaking:'Preparing your quotation…',qDone:function(id){return 'Quotation '+id+' downloaded';},qFail:'Could not create the file, please try again.',
+  Q:{title:'Quotation',titleSub:'عرض سعر',no:'Quote no.:',date:'Date:',valid:'Valid until:',to:'Prepared for',phone:'WhatsApp:',city:'Area:',item:'Item',qty:'Qty',unitPrice:'Unit price',lineTotal:'Amount',total:'Total',onReq:'On request',unpriced:function(n){return '+ '+n+' item(s) priced on request';},terms:'Terms & notes',contact:'WhatsApp & call:'},
   all:'All',unit:'Unit: ',add:'Add to order',inc:'Increase',dec:'Decrease',rm:'Remove',empty:'Your order is empty',total:'Total',onReq:'On request',priceOnReq:'Price on request',unpricedN:function(n){return '+ '+n+' item(s) priced on request';},
   orderingAs:'Ordering as: ',editMe:'Edit my details',sending:'Registering your order…',savedToast:function(id){return 'Order '+id+' registered';},
   eEmpty:'Add at least one product.',eName:'Please enter your name.',ePhone:'Enter a valid WhatsApp number, e.g. 0912345678',eCity:'Enter your city or area.',ePay:'Choose a payment method.',eDel:'Choose a receiving method.',eAddr:'Enter the delivery address.',
@@ -322,17 +329,23 @@ function flushQueue(){
   registerOrder(o).then(function(){var r=lsGet('lm_queue',[]).filter(function(x){return x.ref!==o.ref;});lsSet('lm_queue',r);if(r.length)setTimeout(flushQueue,1500);}).catch(function(){});
 }
 
-$('send').onclick=function(){
-  if(busy)return;
-  var err=function(m,f){$('err').textContent=m;if(f)$(f).focus();};
-  if(count()===0)return err(t('eEmpty'));
+function errMsg(m,f){$('err').textContent=m;if(f)$(f).focus();return false;}
+/* يتحقق من السلة وبيانات العميل ويحفظها — مشترك بين الطلب وعرض السعر */
+function checkCustomer(){
+  if(count()===0)return errMsg(t('eEmpty'));
   if(!profOk(prof)||editing){
     var nm=$('cName').value.trim(),ph=$('cPhone').value.trim(),ct=$('cCity').value.trim(),pi=intlPhone(ph);
-    if(!nm)return err(t('eName'),'cName');
-    if(pi.length<11||pi.length>15)return err(t('ePhone'),'cPhone');
-    if(!ct)return err(t('eCity'),'cCity');
+    if(!nm)return errMsg(t('eName'),'cName');
+    if(pi.length<11||pi.length>15)return errMsg(t('ePhone'),'cPhone');
+    if(!ct)return errMsg(t('eCity'),'cCity');
     prof={name:nm,phone:ph,phoneIntl:pi,city:ct,offers:$('cOffers').checked};
   }
+  return true;
+}
+$('send').onclick=function(){
+  if(busy)return;
+  var err=errMsg;
+  if(!checkCustomer())return;
   if(!picked('pay'))return err(t('ePay'));
   if(!picked('del'))return err(t('eDel'));
   if(isDelivery()&&!$('cAddr').value.trim())return err(t('eAddr'),'cAddr');
@@ -351,7 +364,36 @@ $('send').onclick=function(){
     window.location.href=wa(msg);
   });
 };
-$('callTop').href=tel();$('callSheet').href=tel();function setAsk(){$('askLink').href=wa(t('askMsg')+query);}setAsk();$('q').addEventListener('input',setAsk);
+$('callTop').href=tel();$('callSheet').href=tel();/* ===== عرض السعر PDF ===== */
+function pad2(n){return ('0'+n).slice(-2);}
+function dstr(d){return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear();}
+function saveFile(bytes,name){
+  if(window.AndroidBridge&&window.AndroidBridge.savePdf){window.AndroidBridge.savePdf(LMQuote.toBase64(bytes),name);return;}
+  var blob=new Blob([bytes],{type:'application/pdf'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},60000);
+}
+$('quoteBtn').onclick=function(){
+  if(busy)return;
+  if(!checkCustomer())return;
+  $('err').textContent='';lsSet('lm_profile',prof);editing=false;renderWho();
+  var o=buildOrder(),btn=$('quoteBtn'),span=btn.querySelector('span'),label=span.textContent;
+  o.payment='عرض سعر';o.delivery='—';o.address='';o.note='[عرض سعر PDF]'+(o.note?' '+o.note:'');
+  busy=true;btn.disabled=true;span.textContent=t('qMaking');
+  var hasApi=!!C.ordersApiUrl;
+  registerOrder(o).then(function(id){o.orderId=id;}).catch(function(){o.orderId=localId();if(hasApi)queueOrder(o);}).then(function(){
+    var now=new Date(),vd=new Date(now.getTime()+(C.quoteValidityDays||7)*864e5),en=isEn();
+    return LMQuote.make({rtl:!en,L:t('Q'),fmt:fmt,currency:cur(),no:o.orderId,date:dstr(now),validUntil:dstr(vd),
+      company:{title:en?C.nameEn:C.name,sub:en?C.name:C.nameEn,name:C.name,nameEn:C.nameEn,phone:C.phoneLocal},
+      customer:{name:prof.name,phone:prof.phone,city:prof.city},
+      items:o.items.map(function(it){return {name:en&&it.name_en?it.name_en:it.name,sub:en&&it.name_en?it.name:'',qty:it.qty,unit:pu(it.unit),price:it.price};}),
+      total:o.total,unpriced:o.unpriced,notes:(en?C.quoteNotes_en:C.quoteNotes)||[]});
+  }).then(function(bytes){
+    saveFile(bytes,'LifeMining-Quotation-'+o.orderId+'.pdf');
+    toast(T[lang].qDone(o.orderId));
+  }).catch(function(){toast(t('qFail'));}).then(function(){busy=false;btn.disabled=false;span.textContent=label;});
+};
+function setAsk(){$('askLink').href=wa(t('askMsg')+query);}setAsk();$('q').addEventListener('input',setAsk);
 
 var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 $('foot').innerHTML='<div id="footTxt"></div><div id="instBox"></div>';

@@ -1,12 +1,16 @@
 package com.lifemining.app
 
 import android.content.ActivityNotFoundException
+import android.content.ContentValues
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
+import android.util.Base64
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -17,10 +21,12 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -191,6 +197,63 @@ class MainActivity : AppCompatActivity() {
                     result = null
                 }
                 done(callbackId, result)
+            }.start()
+        }
+
+        /** حفظ عرض السعر PDF في «التنزيلات» ثم فتحه مباشرة */
+        @JavascriptInterface
+        fun savePdf(base64: String, fileName: String) {
+            Thread {
+                try {
+                    val bytes = Base64.decode(base64, Base64.DEFAULT)
+                    val safe = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    val uri: Uri
+                    val inDownloads: Boolean
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val r = context.contentResolver
+                        val values = ContentValues().apply {
+                            put(MediaStore.Downloads.DISPLAY_NAME, safe)
+                            put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+                            put(MediaStore.Downloads.IS_PENDING, 1)
+                        }
+                        uri = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                            ?: throw IllegalStateException("insert failed")
+                        r.openOutputStream(uri)?.use { it.write(bytes) } ?: throw IllegalStateException("no stream")
+                        values.clear()
+                        values.put(MediaStore.Downloads.IS_PENDING, 0)
+                        r.update(uri, values, null, null)
+                        inDownloads = true
+                    } else {
+                        val dir = File(context.cacheDir, "quotes").apply { mkdirs() }
+                        val f = File(dir, safe)
+                        f.writeBytes(bytes)
+                        uri = FileProvider.getUriForFile(context, context.packageName + ".files", f)
+                        inDownloads = false
+                    }
+                    main.post {
+                        if (inDownloads) {
+                            Toast.makeText(context, "تم الحفظ في التنزيلات: $safe", Toast.LENGTH_LONG).show()
+                        }
+                        val view = Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(uri, "application/pdf")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        try {
+                            context.startActivity(view)
+                        } catch (e: ActivityNotFoundException) {
+                            val share = Intent(Intent.ACTION_SEND)
+                                .setType("application/pdf")
+                                .putExtra(Intent.EXTRA_STREAM, uri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            context.startActivity(
+                                Intent.createChooser(share, safe).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                    }
+                } catch (e: Exception) {
+                    main.post {
+                        Toast.makeText(context, "تعذّر حفظ الملف", Toast.LENGTH_LONG).show()
+                    }
+                }
             }.start()
         }
 
