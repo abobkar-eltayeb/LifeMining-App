@@ -47,6 +47,12 @@ button,input,textarea{font-family:inherit;font-size:16px}
 .step{flex:none;display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .step button{width:44px;height:44px;border:0;background:#f4f1e8;font-size:22px;font-weight:700;color:var(--navy);cursor:pointer}
 .step span{min-width:36px;text-align:center;font-weight:800}
+.kgbox{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 10px;min-height:44px}
+.kgbox input{width:72px;min-height:42px;border:0;outline:0;font:inherit;font-weight:800;font-size:16px;text-align:center;background:transparent;color:var(--navy)}
+.kgbox span{font-size:13.5px;color:var(--mut);font-weight:700}
+.kgbox:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,28,46,.12)}
+.kgtag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:#f4ead6;color:#8a6420;font-size:12px;font-weight:800;vertical-align:middle}
+.upd{margin:0 0 10px;font-size:13px;color:var(--mut);text-align:center}
 .empty{padding:36px 12px;text-align:center;color:var(--mut)}
 .bar{position:fixed;inset-inline:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .bar button{display:flex;width:100%;max-width:760px;margin:0 auto;min-height:56px;align-items:center;justify-content:space-between;padding:0 18px;border:0;border-radius:16px;background:var(--gold);color:#fff;font-weight:800;font-size:17px;box-shadow:0 6px 18px rgba(15,28,46,.25);cursor:pointer}
@@ -108,6 +114,7 @@ html[dir=ltr] .brand span{letter-spacing:1px}
   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" data-i18n-ph="search" data-i18n-aria="search" autocomplete="off"></div>
   <div class="chips" id="chips" role="group" data-i18n-aria="cats"></div>
+  <div class="upd" id="upd" hidden></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden><span data-i18n="noMatch">لا توجد منتجات مطابقة. جرّب كلمة أخرى أو</span> <a id="askLink" href="#" data-i18n="askWa">اسألنا عبر واتساب</a></div>
   <section class="foot" id="foot"></section>
@@ -151,20 +158,20 @@ var cart={},cat='all',query='';
 var T={
  ar:{brand:'لايف للتعدين',brandSub:'LIFE MINING',call:'اتصال',heroT:'اطلب منتجاتك مباشرة',heroP:'اختر المنتجات، راجع الإجمالي، وأرسل طلبك على واتساب في خطوة واحدة.',search:'ابحث عن منتج…',cats:'التصنيفات',noMatch:'لا توجد منتجات مطابقة. جرّب كلمة أخرى أو',askWa:'اسألنا عبر واتساب',review:'مراجعة الطلب وإرساله',yourOrder:'طلبك',close:'إغلاق',hint:'أول طلب؟ سجّل بياناتك مرة واحدة فقط، ولن نطلبها منك في الطلبات القادمة.',name:'الاسم *',wa:'رقم الواتساب *',waPh:'مثال: 0912345678',city:'المدينة / المنطقة *',offers:'أوافق على استلام العروض والأسعار الجديدة على الواتساب',pay:'طريقة الدفع *',del:'طريقة الاستلام *',addr:'عنوان التوصيل *',addrPh:'الحي، أقرب معلم، الموقع',note:'ملاحظات',send:'إرسال الطلب عبر واتساب',orCall:'أو اتصل بنا',quote:'تحميل عرض سعر PDF',quoteHint:'عرض سعر رسمي بالأصناف والأسعار يُحمَّل على جوالك مباشرة',qMaking:'جاري تجهيز عرض السعر…',qDone:function(id){return 'تم تحميل عرض السعر رقم '+id;},qFail:'تعذّر إنشاء الملف، حاول مرة أخرى.',
   Q:{title:'عرض سعر',titleSub:'QUOTATION',no:'رقم العرض:',date:'التاريخ:',valid:'صالح حتى:',to:'مقدَّم إلى',phone:'واتساب:',city:'المنطقة:',item:'الصنف',qty:'الكمية',unitPrice:'سعر الوحدة',lineTotal:'الإجمالي',total:'الإجمالي',onReq:'عند الطلب',unpriced:function(n){return '+ '+n+' صنف سعره عند الطلب';},terms:'الشروط والملاحظات',contact:'للتواصل واتساب واتصال:'},
-  all:'الكل',unit:'الوحدة: ',add:'أضف للطلب',inc:'زيادة',dec:'إنقاص',rm:'حذف',empty:'الطلب فارغ',total:'الإجمالي',onReq:'عند الطلب',priceOnReq:'السعر عند الطلب',unpricedN:function(n){return '+ '+n+' صنف سعره عند الطلب';},
+  all:'الكل',unit:'الوحدة: ',kg:'كيلو',perKgTag:'بالكيلو',kgPh:'الكمية',perKgPrice:' / كيلو',upd:function(d){return '🕒 آخر تحديث للأسعار: '+d+' — الأسعار قابلة للتغيير';},qPriceDate:function(d){return 'الأسعار حسب قائمة الأسعار بتاريخ '+d+'.';},add:'أضف للطلب',inc:'زيادة',dec:'إنقاص',rm:'حذف',empty:'الطلب فارغ',total:'الإجمالي',onReq:'عند الطلب',priceOnReq:'السعر عند الطلب',unpricedN:function(n){return '+ '+n+' صنف سعره عند الطلب';},
   orderingAs:'يتم الطلب باسم: ',editMe:'تعديل بياناتي',sending:'جاري تسجيل الطلب…',savedToast:function(id){return 'تم تسجيل طلبك رقم '+id;},
   eEmpty:'أضف منتجاً واحداً على الأقل.',eName:'اكتب اسمك من فضلك.',ePhone:'اكتب رقم واتساب صحيح، مثال: 0912345678',eCity:'اكتب المدينة أو المنطقة.',ePay:'اختر طريقة الدفع.',eDel:'اختر طريقة الاستلام.',eAddr:'اكتب عنوان التوصيل.',
   footT:'للطلب والاستفسار',footWa:'واتساب واتصال: ',iosHint:'لتثبيت التطبيق على الآيفون: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية».',install:'تثبيت التطبيق على هاتفك',askMsg:'السلام عليكم، أرغب في الاستفسار عن منتج: ',
   mHello:'السلام عليكم، طلب جديد من تطبيق ',mNo:'رقم الطلب: ',mTotal:'الإجمالي: ',mPay:'طريقة الدفع: ',mDel:'طريقة الاستلام: ',mAddr:' — العنوان: ',mName:'الاسم: ',mWa:'الواتساب: ',mCity:'المنطقة: ',mNote:'ملاحظات: ',mUnpriced:function(n){return ' (+ '+n+' صنف سعره عند الطلب)';}},
  en:{brand:'Life Mining',brandSub:'LIFE MINING',call:'Call',heroT:'Order your products directly',heroP:'Pick your products, check the total, and send your order on WhatsApp in one step.',search:'Search products…',cats:'Categories',noMatch:'No matching products. Try another word or',askWa:'ask us on WhatsApp',review:'Review & send order',yourOrder:'Your order',close:'Close',hint:'First order? Register once and we won\'t ask again on future orders.',name:'Name *',wa:'WhatsApp number *',waPh:'e.g. 0912345678',city:'City / Area *',offers:'I agree to receive offers and new prices on WhatsApp',pay:'Payment method *',del:'Receiving method *',addr:'Delivery address *',addrPh:'Neighbourhood, nearest landmark, location',note:'Notes',send:'Send order via WhatsApp',orCall:'Or call us',quote:'Download quotation (PDF)',quoteHint:'An official quotation with items and prices, saved straight to your phone',qMaking:'Preparing your quotation…',qDone:function(id){return 'Quotation '+id+' downloaded';},qFail:'Could not create the file, please try again.',
   Q:{title:'Quotation',titleSub:'عرض سعر',no:'Quote no.:',date:'Date:',valid:'Valid until:',to:'Prepared for',phone:'WhatsApp:',city:'Area:',item:'Item',qty:'Qty',unitPrice:'Unit price',lineTotal:'Amount',total:'Total',onReq:'On request',unpriced:function(n){return '+ '+n+' item(s) priced on request';},terms:'Terms & notes',contact:'WhatsApp & call:'},
-  all:'All',unit:'Unit: ',add:'Add to order',inc:'Increase',dec:'Decrease',rm:'Remove',empty:'Your order is empty',total:'Total',onReq:'On request',priceOnReq:'Price on request',unpricedN:function(n){return '+ '+n+' item(s) priced on request';},
+  all:'All',unit:'Unit: ',kg:'kg',perKgTag:'per kg',kgPh:'Qty',perKgPrice:' / kg',upd:function(d){return '🕒 Prices last updated: '+d+' — prices subject to change';},qPriceDate:function(d){return 'Prices as per our price list dated '+d+'.';},add:'Add to order',inc:'Increase',dec:'Decrease',rm:'Remove',empty:'Your order is empty',total:'Total',onReq:'On request',priceOnReq:'Price on request',unpricedN:function(n){return '+ '+n+' item(s) priced on request';},
   orderingAs:'Ordering as: ',editMe:'Edit my details',sending:'Registering your order…',savedToast:function(id){return 'Order '+id+' registered';},
   eEmpty:'Add at least one product.',eName:'Please enter your name.',ePhone:'Enter a valid WhatsApp number, e.g. 0912345678',eCity:'Enter your city or area.',ePay:'Choose a payment method.',eDel:'Choose a receiving method.',eAddr:'Enter the delivery address.',
   footT:'Orders & enquiries',footWa:'WhatsApp & call: ',iosHint:'To install on iPhone: tap Share in Safari, then "Add to Home Screen".',install:'Install the app on your phone',askMsg:'Hello, I would like to ask about a product: ',
   mHello:'Hello, new order from the app of ',mNo:'Order no.: ',mTotal:'Total: ',mPay:'Payment: ',mDel:'Receiving: ',mAddr:' — Address: ',mName:'Name: ',mWa:'WhatsApp: ',mCity:'Area: ',mNote:'Notes: ',mUnpriced:function(n){return ' (+ '+n+' item(s) priced on request)';}}
 };
-var UNIT_EN={'قطعة':'pc','جهاز':'device','وحدة':'unit','لفة':'roll'};
+var UNIT_EN={'قطعة':'pc','جهاز':'device','وحدة':'unit','لفة':'roll','كيلو':'kg'};
 var lang='ar';try{lang=localStorage.getItem('lm_lang')||'ar';}catch(e){}
 if(lang!=='en')lang='ar';
 function t(k){return T[lang][k];}
@@ -187,10 +194,22 @@ var ICONS={
 function fmt(n){return Number(n).toLocaleString('en-US');}
 function tel(){return 'tel:'+C.phoneIntl;}
 function wa(text){return 'https://wa.me/'+C.whatsapp+(text?'?text='+encodeURIComponent(text):'');}
-function count(){var n=0;for(var k in cart)n+=cart[k];return n;}
+var PBY={};
+function isKg(id){var p=PBY[id];return !!(p&&p.perKg);}
+function count(){var n=0;for(var k in cart)n+=isKg(k)?1:cart[k];return n;}
+function kgVal(v){v=parseFloat(String(v).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace('٫','.').replace(',','.'));return isFinite(v)&&v>0?Math.round(v*10)/10:0;}
+function kgBox(p,n){return '<label class="kgbox"><input type="text" inputmode="decimal" data-kg="'+p.id+'" value="'+(n||'')+'" placeholder="'+t('kgPh')+'" aria-label="'+pn(p)+' — '+t('kg')+'"><span>'+t('kg')+'</span></label>';}
+function pnHtml(p){return pn(p)+(p.perKg?'<span class="kgtag">'+t('perKgTag')+'</span>':'');}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on');},1800);}
 function norm(s){return String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();}
 
+P.forEach(function(p){PBY[p.id]=p;});
+document.addEventListener('input',function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-kg');if(!id)return;
+  var v=kgVal(e.target.value);if(v)cart[id]=v;else delete cart[id];save();renderBar();renderTot();
+  var p=PBY[id],lpEl=document.querySelector('[data-lp="'+id+'"]');
+  if(lpEl&&p)lpEl.textContent=v?(priced(p)?(v+' '+t('kg')+' × '+fmt(p.price)+' = '+fmt(v*p.price)+' '+cur()):t('priceOnReq')):'';
+  document.querySelectorAll('[data-kg="'+id+'"]').forEach(function(o){if(o!==e.target)o.value=v||'';});});
+document.addEventListener('change',function(e){if(e.target.getAttribute&&e.target.getAttribute('data-kg')){var inSheet=!!e.target.closest('#sheet');refresh();if(count()===0&&inSheet)closeCart();}});
 function renderChips(){
   var h='<button class="chip" type="button" data-c="all" aria-pressed="'+(cat==='all')+'">'+t('all')+'</button>';
   CATS.forEach(function(c){h+='<button class="chip" type="button" data-c="'+c.id+'" aria-pressed="'+(cat===c.id)+'">'+catName(c)+'</button>';});
@@ -200,10 +219,10 @@ function renderGrid(){
   var q=norm(query),list=P.filter(function(p){return !p.hidden&&(cat==='all'||p.cat===cat)&&(!q||norm(p.name+' '+(p.name_en||'')+' '+(p.note||'')).indexOf(q)>-1);});
   var h='';
   list.forEach(function(p){
-    var n=cart[p.id]||0,price=(C.showPrices&&p.price)?'<div class="price">'+fmt(p.price)+' '+cur()+'</div>':'';
+    var n=cart[p.id]||0,price=(C.showPrices&&p.price)?'<div class="price">'+fmt(p.price)+' '+cur()+(p.perKg?t('perKgPrice'):'')+'</div>':'';
     var meta=[p.unit?(t('unit')+pu(p.unit)):'',(isEn()&&p.note_en)?p.note_en:(p.note||'')].filter(Boolean).join(' — ');
-    h+='<article class="card"><div class="ico" aria-hidden="true">'+ICONS[p.cat]+'</div><div class="info"><h3>'+pn(p)+'</h3>'+(meta?'<div class="meta">'+meta+'</div>':'')+price+'</div>'+
-      (n?'<div class="step"><button type="button" data-a="inc" data-id="'+p.id+'" aria-label="'+t('inc')+'">+</button><span>'+n+'</span><button type="button" data-a="dec" data-id="'+p.id+'" aria-label="'+t('dec')+'">−</button></div>'
+    h+='<article class="card"><div class="ico" aria-hidden="true">'+ICONS[p.cat]+'</div><div class="info"><h3>'+pnHtml(p)+'</h3>'+(meta?'<div class="meta">'+meta+'</div>':'')+price+'</div>'+
+      (p.perKg?kgBox(p,n):n?'<div class="step"><button type="button" data-a="inc" data-id="'+p.id+'" aria-label="'+t('inc')+'">+</button><span>'+n+'</span><button type="button" data-a="dec" data-id="'+p.id+'" aria-label="'+t('dec')+'">−</button></div>'
         :'<button class="add" type="button" data-a="add" data-id="'+p.id+'">'+t('add')+'</button>')+'</article>';
   });
   $('grid').innerHTML=h;$('empty').hidden=list.length>0;
@@ -221,12 +240,14 @@ function renderCart(){
   var h='';
   P.forEach(function(p){var n=cart[p.id];if(!n)return;
     var lp=priced(p)?(n+' × '+fmt(p.price)+' = '+fmt(n*p.price)+' '+cur()):t('priceOnReq');
-    h+='<div class="line"><div class="n">'+pn(p)+'<div class="lp">'+lp+'</div></div><div class="step"><button type="button" data-a="inc" data-id="'+p.id+'" aria-label="'+t('inc')+'">+</button><span>'+n+'</span><button type="button" data-a="dec" data-id="'+p.id+'" aria-label="'+t('dec')+'">−</button></div><button class="rm" type="button" data-a="rm" data-id="'+p.id+'">'+t('rm')+'</button></div>';});
+    var unitTxt=p.perKg?' '+t('kg'):'';lp=priced(p)?(n+unitTxt+' × '+fmt(p.price)+' = '+fmt(n*p.price)+' '+cur()):t('priceOnReq');
+    h+='<div class="line"><div class="n">'+pnHtml(p)+'<div class="lp" data-lp="'+p.id+'">'+lp+'</div></div>'+(p.perKg?kgBox(p,n):'<div class="step"><button type="button" data-a="inc" data-id="'+p.id+'" aria-label="'+t('inc')+'">+</button><span>'+n+'</span><button type="button" data-a="dec" data-id="'+p.id+'" aria-label="'+t('dec')+'">−</button></div>')+'<button class="rm" type="button" data-a="rm" data-id="'+p.id+'">'+t('rm')+'</button></div>';});
   $('lines').innerHTML=h||'<div class="empty">'+t('empty')+'</div>';
   renderTot();
 }
 function refresh(){renderGrid();renderBar();renderCart();save();}
 function act(a,id){
+  if(isKg(id)&&(a==='add'||a==='inc'||a==='dec'))return;
   if(a==='add'||a==='inc')cart[id]=(cart[id]||0)+1;
   else if(a==='dec'){cart[id]=(cart[id]||0)-1;if(cart[id]<=0)delete cart[id];}
   else if(a==='rm')delete cart[id];
@@ -387,7 +408,7 @@ $('quoteBtn').onclick=function(){
       company:{title:en?'Life Mining':C.name,address:(en?C.companyAddress_en:C.companyAddress)||'',sub:en?C.name:C.nameEn,name:C.name,nameEn:C.nameEn,phone:C.phoneLocal},
       customer:{name:prof.name,phone:prof.phone,city:prof.city},
       items:o.items.map(function(it){return {name:en&&it.name_en?it.name_en:it.name,sub:en&&it.name_en?it.name:'',qty:it.qty,unit:pu(it.unit),price:it.price};}),
-      total:o.total,unpriced:o.unpriced,notes:(en?C.quoteNotes_en:C.quoteNotes)||[]});
+      total:o.total,unpriced:o.unpriced,notes:(priceDate?[T[lang].qPriceDate(priceDate)]:[]).concat((en?C.quoteNotes_en:C.quoteNotes)||[])});
   }).then(function(bytes){
     saveFile(bytes,'LifeMining-Quotation-'+o.orderId+'.pdf');
     toast(T[lang].qDone(o.orderId));
@@ -420,13 +441,17 @@ function parsePrice(x){var t=digits(String(x||'')).replace(/[  \s]/g,'').repl
  return parseFloat(t.replace(/[.,]/g,''));}
 function applySheet(csv){
  var rows=parseCSV(csv);if(rows.length<2)return false;
- var h=rows[0].map(function(x){return x.trim().toLowerCase();}),ii=h.indexOf('id'),ip=h.indexOf('price'),ia=h.indexOf('available');
+ var h=rows[0].map(function(x){return x.trim().toLowerCase();}),ii=h.indexOf('id'),ip=h.indexOf('price'),ia=h.indexOf('available'),iu=h.indexOf('updated');
  if(ii<0||ip<0)return false;
  var map={};P.forEach(function(p){map[p.id]=p;});
  for(var k=1;k<rows.length;k++){var r=rows[k],p=map[(r[ii]||'').trim()];if(!p)continue;
   var v=parsePrice(r[ip]);p.price=(isFinite(v)&&v>0)?v:null;
   if(ia>-1){var a=norm(r[ia]||'').trim();p.hidden=(a==='لا'||a==='no'||a==='0'||a==='false');}}
+ priceDate='';if(iu>-1)for(var j=1;j<rows.length;j++){var d=String(rows[j][iu]||'').replace(/^'/,'').trim();if(d){priceDate=d;break;}}
+ renderUpd();
  return true;}
+var priceDate='';
+function renderUpd(){var e=$('upd');if(!e)return;e.hidden=!priceDate;e.textContent=priceDate?T[lang].upd(priceDate):'';}
 window.__cbs={};
 window.__nativeFetchDone=function(id,t){var c=window.__cbs[id];if(!c)return;delete window.__cbs[id];t==null?c.rej(new Error('fail')):c.res(t);};
 function getText(url){
@@ -451,7 +476,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-aria]').forEach(function(el){el.setAttribute('aria-label',t(el.getAttribute('data-i18n-aria')));});
   $('langBtn').textContent=isEn()?'ع':'EN';
   $('langBtn').title=isEn()?'العربية':'English';
-  renderChips();refresh();renderWho();drawOpts();renderFoot();setAsk();
+  renderChips();refresh();renderWho();drawOpts();renderFoot();setAsk();renderUpd();
 }
 $('langBtn').onclick=function(){lang=isEn()?'ar':'en';try{localStorage.setItem('lm_lang',lang);}catch(e){}applyLang();};
 applyLang();syncSheet();setTimeout(flushQueue,2500);

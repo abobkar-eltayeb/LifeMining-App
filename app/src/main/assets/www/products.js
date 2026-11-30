@@ -22,11 +22,11 @@ window.APP_CONFIG = {
   // عرض السعر PDF: مدة صلاحية العرض بالأيام، والشروط التي تُطبع أسفله (عدّلها كما تريد)
   companyAddress: 'البحر الأحمر ، الأنصاري',   // يظهر تحت الشعار في عرض السعر
   companyAddress_en: 'Red Sea, Al-Ansari',
-  quoteValidityDays: 7,
+  quoteValidityDays: 3,
   quoteNotes: ['الأسعار بالجنيه السوداني.', 'الأصناف المكتوب عليها «عند الطلب» يُحدَّد سعرها عند التواصل معنا.', 'العرض صالح للمدة المذكورة أعلاه، وبعدها تخضع الأسعار للتحديث.', 'لتأكيد الطلب تواصل معنا على الواتساب مع ذكر رقم العرض.'],
   quoteNotes_en: ['Prices are in Sudanese Pounds (SDG).', 'Items marked "On request" will be priced when you contact us.', 'This quotation is valid for the period stated above; prices may be updated after that.', 'To confirm, contact us on WhatsApp and mention the quotation number.']
 };
-/* name_en / note_en: الاسم بالإنجليزي (يظهر عند اختيار English) — cat: التصنيف — unit: وحدة البيع (اختياري) — price: السعر بالجنيه السوداني (يظهر فقط إذا showPrices = true) */
+/* perKg: true = يُباع بالكيلو (العميل يكتب الكمية بنفسه بدل + و −) — name_en / note_en: الاسم بالإنجليزي (يظهر عند اختيار English) — cat: التصنيف — unit: وحدة البيع (اختياري) — price: السعر بالجنيه السوداني (يظهر فقط إذا showPrices = true) */
 window.CATEGORIES = [
   { id: 'devices', name: 'الأجهزة والمنظومات', name_en: 'Equipment & Systems' },
   { id: 'ballmill', name: 'مستلزمات البول ميل', name_en: 'Ball Mill Supplies' },
@@ -48,7 +48,7 @@ window.PRODUCTS = [
   { id: 'n09', cat: 'devices', name: "فلتر مياه سعة 100 جالون", name_en: "Water Filter 100 Gallon", unit: "وحدة", price: 2000000 },
   { id: 'p3', cat: 'mesh', name: "قطعة شيش بول ميل مقاس 30", name_en: "Ball Mill Mesh Piece, Size 30", unit: "قطعة", price: 630000 },
   { id: 'p2', cat: 'mesh', name: "قطعة شيش حريق مقاس 40", name_en: "Fire Mesh Piece, Size 40", unit: "قطعة", price: 150000 },
-  { id: 'p26', cat: 'ballmill', name: "كرات حديدية", name_en: "Steel Balls", unit: "", price: 32000 },
+  { id: 'p26', cat: 'ballmill', name: "كرات حديدية (الجلل)", name_en: "Steel Balls (Grinding Media)", unit: "كيلو", perKg: true, price: 32000 },
   { id: 'n13', cat: 'mesh', name: "لفة شيش أخضر", name_en: "Green Mesh Roll", unit: "لفة", price: 1250000 },
   { id: 'p1', cat: 'mesh', name: "لفة شيش حريق مقاس 40", name_en: "Fire Mesh Roll, Size 40", unit: "لفة", price: 13800000 },
   { id: 'p8', cat: 'mesh', name: "لفة شيش حليب مقاس 18", name_en: "Milk Mesh Roll, Size 18", unit: "لفة", price: 1500000 },
